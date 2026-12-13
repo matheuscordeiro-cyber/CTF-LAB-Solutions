@@ -1,0 +1,29 @@
+title: Erro web para revisão
+id: 23000000-0000-4000-8000-000000000005
+status: experimental
+description: >-
+  Detecta respostas de erro HTTP 500 em aplicações web que podem indicar
+  tentativas de exploração de vulnerabilidades, injeção de código malicioso
+  ou anomalias de aplicação que requerem investigação.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: Matheus Cordeiro
+date: 2026-12-01
+tags:
+  - attack.t1190
+  - mitre.denial_of_service
+logsource:
+  product: web
+  category: webserver
+detection:
+  selection:
+    status: 500
+    url: '*'
+  condition: selection and count > 5
+falsepositives:
+  - Erro legítimo durante deploy ou atualização de aplicação
+  - Testes de carga ou monitoramento sintético
+level: low
+tags_for_review:
+  - ajustar limiar de erros conforme padrões do aplicativo
+  - correlacionar com logs de aplicação para root cause

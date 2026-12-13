@@ -1,0 +1,115 @@
+name: CI — CTF-LAB-Solutions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  validate-sigma:
+    name: Validate Sigma Rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install sigmac
+        run: pip install --user sigmatools && echo "${HOME}/.local/bin" >> $GITHUB_PATH
+      - name: Compile Sigma rules for Wazuh
+        run: |
+          for rule in sigma-yara/sigma/*.yml; do
+            echo "Compiling $rule for Wazuh..."
+            sigmac -t wazuh "$rule" --output-format=json || exit 1
+          done
+      - name: Compile Sigma rules for Elastic
+        run: |
+          for rule in sigma-yara/sigma/*.yml; do
+            echo "Compiling $rule for Elastic..."
+            sigmac -t elastic "$rule" --output-format=json || exit 1
+          done
+
+  validate-yara:
+    name: Validate YARA Rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install YARA
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq yara
+      - name: Syntax check
+        run: |
+          if ls sigma-yara/yara/*.yar 1> /dev/null 2>&1; then
+            yara -c sigma-yara/yara/*.yar /dev/null
+            echo "YARA rules syntax OK"
+          else
+            echo "No YARA rules found — skipping"
+          fi
+
+  validate-docs:
+    name: Validate Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check markdown links
+        uses: gaurav-nelson/github-action-markdown-link-check@v1
+        with:
+          use-quiet-mode: 'yes'
+          config-file: '.github/markdown-link-check-config.json'
+
+  check-structure:
+    name: Check Repository Structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required files
+        run: |
+          REQUIRED=(
+            "README.md"
+            "CHECKLIST-PRINTS.md"
+            "sigma-yara/sigma/linux-auth-failure.yml"
+            "sigma-yara/sigma/legacy-service-exposure.yml"
+            "sigma-yara/sigma/smb-admin-share-access.yml"
+            "sigma-yara/sigma/windows-powershell-audit.yml"
+            "sigma-yara/sigma/web-app-error-review.yml"
+            "sigma-yara/yara/lab_script_marker.yar"
+            "metasploitable2/00-setup.md"
+            "metasploitable2/99-relatorio-final.md"
+            "metodologia/00-metodologia-pentest.md"
+            "metodologia/01-template-relatorio-pentest.md"
+            "metodologia/02-template-finding.md"
+            "correcoes/README.md"
+            "forense/guia-investigacao.md"
+            "docs/web-e-privesc.md"
+          )
+          for f in "${REQUIRED[@]}"; do
+            [[ -f "$f" ]] || { echo "::error::Missing: $f"; exit 1; }
+          done
+          echo "All required files present"
+
+      - name: Unique Sigma IDs
+        run: |
+          grep -h "^id:" sigma-yara/sigma/*.yml | sort | uniq -d && exit 1 || echo "Unique IDs OK"
+
+      - name: ISO 8601 dates
+        run: |
+          grep -h "^date:" sigma-yara/sigma/*.yml | while read line; do
+            d=$(echo "$line" | cut -d' ' -f2)
+            [[ "$d" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::Bad date: $line"; exit 1; }
+          done
+
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --fail --json

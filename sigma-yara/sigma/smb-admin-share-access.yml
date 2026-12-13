@@ -1,0 +1,30 @@
+title: Acesso SMB para triagem
+id: 23000000-0000-4000-8000-000000000002
+status: experimental
+description: >-
+  Detecta conexões SMB a portas administrativas que podem indicar tentativa de
+  acesso não autorizado a shares administrativas, enumeração de informações do
+  sistema ou exploração de vulnerabilidades SMB.
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+author: Matheus Cordeiro
+date: 2026-12-01
+tags:
+  - attack.t1021.002
+  - mitre.remote_service
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    destination_port: 445
+    Protocol: 'TCP'
+    ShareName: 'ADMIN$'
+  condition: selection
+falsepositives:
+  - Acesso legítimo a shares administrativas por equipe de TI
+  - Copia de arquivos ou backups internos
+level: low
+tags_for_review:
+  - validar se o acesso foi autorizado pelo administrador
+  - conferir auditoria de acesso a shares do período

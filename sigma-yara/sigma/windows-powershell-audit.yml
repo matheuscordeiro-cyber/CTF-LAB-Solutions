@@ -1,0 +1,29 @@
+title: Processo PowerShell auditado
+id: 23000000-0000-4000-8000-000000000004
+status: experimental
+description: >-
+  Detecta execução de PowerShell auditada via logs de evento que pode indicar
+  execução de comandos administrativos suspeitos, coleta de informações do
+  sistema ou uso de módulos ofensivos em ambientes CTF.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: Matheus Cordeiro
+date: 2026-12-01
+tags:
+  - attack.t1059.001
+  - mitre.obfuscated_command
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains: 'powershell'
+    EventID: 4104
+  condition: selection
+falsepositives:
+  - Administradores executando scripts de automação legítimos
+  - Ferramentas de gerenciamento remoto autorizadas
+level: low
+tags_for_review:
+  - validar se o comando PowerShell foi aprovado
+  - conferir logs de console do PowerShell para o período

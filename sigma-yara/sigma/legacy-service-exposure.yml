@@ -1,0 +1,29 @@
+title: Conexão de origem de treino a serviço legado
+id: 23000000-0000-4000-8000-000000000001
+status: experimental
+description: >-
+  Detecta conexão a serviços legados frequentemente encontrados em ambientes CTF,
+  como FTP non-encrypted, Telnet ou serviços desatualizados que podem indicar
+  tentativas de exploração de vulnerabilidades conhecidas ou coleta de credenciais.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: Matheus Cordeiro
+date: 2026-12-01
+tags:
+  - attack.t1190
+  - mitre.denial_of_service
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    destination_port: 21
+    Protocol: 'TCP'
+  condition: selection
+falsepositives:
+  - Transferência de arquivos legítima usando FTP passivo/ativo
+  - Backup de dados usando protocole de arquivo antigo
+level: low
+tags_for_review:
+  - considerar migração para SFTP ou FTPS
+  - validar se o serviço legado é necessário para o CTF

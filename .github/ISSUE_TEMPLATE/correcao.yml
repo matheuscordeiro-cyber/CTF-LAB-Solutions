@@ -1,0 +1,45 @@
+name: Lab Correction / Defensive Improvement
+description: Relate melhoria de mitigacao/deteccao no laboratorio
+title: "[Lab] "
+labels: ["documentation", "lab"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Ativo de treino e versao (sem segredos)
+  - type: textarea
+    id: asset
+    attributes:
+      label: Ativo/Versao
+      placeholder: 'Ex: Metasploitable 2, vsftpd 2.3.4'
+  - type: textarea
+    id: scope
+    attributes:
+      label: Escopo Autorizado
+      placeholder: 'Descreva a autorizacao, janela e ambiente isolado'
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidencia Local (remova dados sensiveis)
+      placeholder: 'Prints, logs, outputs mascarados'
+  - type: textarea
+    id: correction
+    attributes:
+      label: Correcao Proposta
+      placeholder: 'Hardening, desativacao, segmentacao, regra de deteccao...'
+  - type: textarea
+    id: revalidation
+    attributes:
+      label: Revalidacao e Rollback
+      placeholder: 'Como validou que a correcao funciona e plano de reversao'
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Nenhum dado sensivel exposto (IPs publicos, credenciais, tokens)
+          required: true
+        - label: Print salvo em images/ e CHECKLIST-PRINTS.md atualizado
+          required: true
+        - label: Testado em VM/snapshot proprio
+          required: true

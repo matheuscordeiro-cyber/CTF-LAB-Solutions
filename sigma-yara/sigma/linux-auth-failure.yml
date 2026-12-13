@@ -1,0 +1,29 @@
+title: Falha de autenticação Linux
+id: 23000000-0000-4000-8000-000000000003
+status: experimental
+description: >-
+  Detecta falhas repetidas de autenticação em sistemas Linux que podem indicar
+  ataque de força bruta contra serviços SSH, Samba ou outros protocolos de
+  autenticação expostos em ambientes CTF.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+author: Matheus Cordeiro
+date: 2026-12-01
+tags:
+  - attack.t1110
+  - mitre.credential_access
+logsource:
+  product: linux
+  category: authentication
+detection:
+  selection:
+    message: 'Failed password'
+    SourceIP: '*'
+  condition: selection and count > 3
+falsepositives:
+  - Usuário digitando senha incorreta ocasionalmente
+  - Tentativas de login após reinicialização do serviço
+level: low
+tags_for_review:
+  - ajustar limiar de falhas consecutivas
+  - correlacionar com logs de firewall para bloqueios de IP
